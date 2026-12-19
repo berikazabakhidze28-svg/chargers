@@ -113,3 +113,26 @@ test('upstream failure returns a temporary error, never sample inventory', async
     assert.doesNotMatch(response.body, /Mobile Connector/);
   }
 });
+
+test('only the approved source photo uses the local logo version', async () => {
+  const { url } = require('../assets/supabase-config');
+  const base = url + '/storage/v1/object/public/products/';
+  products[0].image_url = base + '1787476492884-product-16.jpg';
+  const card = '/images/catalog-v2/cards/33.webp';
+  const full = '/images/catalog-v2/33.webp';
+  const fs = require('node:fs');
+  for (const path of [card, full]) assert.ok(fs.existsSync('.' + path));
+  for (const view of ['shop', 'english']) {
+    assert.ok((await request(view)).body.includes('src="' + card + '"'));
+  }
+  for (const view of ['product', 'englishProduct']) {
+    const { body } = await request(view, { item: '33' });
+    assert.ok(body.includes('src="' + full + '"'));
+    assert.equal(schema(body)[0].image, 'https://chargerx.ge' + full);
+    assert.ok(body.includes('property="og:image" content="https://chargerx.ge' + full + '"'));
+  }
+  products[0].image_url = base + 'new-upload.jpg';
+  const updated = (await request('product', { item: '33' })).body;
+  assert.equal(schema(updated)[0].image, products[0].image_url);
+  assert.ok((await request('shop')).body.includes('src="' + products[0].image_url + '"'));
+});

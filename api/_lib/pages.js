@@ -109,7 +109,7 @@ function card(item, en, contact, index) {
   return `<article class="product-card" data-category="${item.category}">
     <a class="product-card-link" href="${pathFor(item, translated)}">
       <div class="product-image">
-        <img src="${esc(item.image || '/logo-mark.png')}" alt="${name}"${index > 3 ? ' loading="lazy"' : ''}>
+        <img src="${esc(item.cardImage || '/logo-mark.png')}" alt="${name}"${index > 3 ? ' loading="lazy"' : ''}>
         ${label ? `<span>${label}</span>` : ''}
       </div>
       <h3${en && !translated ? ' lang="ka"' : ''}>${name}</h3>

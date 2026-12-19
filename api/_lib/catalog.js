@@ -1,4 +1,5 @@
 const config = require('../../assets/supabase-config');
+const catalogImage = require('../../assets/catalog-images');
 
 async function read(path) {
   const response = await fetch(`${config.url}/rest/v1/${path}`, {
@@ -77,7 +78,8 @@ function product(row) {
   const soldOut = /მარაგში არ არის|არ არის მარაგში|out of stock|sold out/i.test(badge);
   const image = /^(https:\/\/|\/(?!\/))/.test(row.image_url) ? row.image_url : '';
   return {
-    id: row.id, name: title, category, description, price, image, badge, soldOut,
+    id: row.id, name: title, category, description, price, badge, soldOut,
+    image: catalogImage(row.id, image), cardImage: catalogImage(row.id, image, true),
     old: Number(row.old_price) > price ? Number(row.old_price) : null,
     models: row.models || [], translation
   };
