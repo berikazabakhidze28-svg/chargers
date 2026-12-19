@@ -188,7 +188,7 @@ function detail(item, en, contact) {
   const [name, description] = en ? item.translation : [item.name, item.description];
   const path = pathFor(item, en);
   const url = absolute(path);
-  const category = categoryLabels[item.category][en ? 1 : 0];
+  const category = `EV ${categoryLabels[item.category][en ? 1 : 0]}`;
   const title = `${name} | ChargerX ${en ? 'Georgia' : 'საქართველო'}`;
   const label = badge(item, en);
   const intro = `${name} — ${item.price} ${en ? 'GEL' : '₾'}. ${item.soldOut ? label + '. ' : ''}${description}`.replace(/\s+/g,' ').trim();
