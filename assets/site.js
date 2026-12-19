@@ -24,4 +24,4 @@ document.querySelectorAll('.product-image img').forEach(image => {
   image.addEventListener('error', () => { image.src = '/logo-mark.png'; }, {once:true});
 });
 
-if(!document.querySelector('script[data-chargerx-i18n]')){const i18n=document.createElement('script');i18n.src='/assets/i18n.js?v=5';i18n.dataset.chargerxI18n='';document.head.append(i18n)}
+if(!document.querySelector('script[data-chargerx-i18n]')){const i18n=document.createElement('script');i18n.src='/assets/i18n.js?v=6';i18n.dataset.chargerxI18n='';document.head.append(i18n)}

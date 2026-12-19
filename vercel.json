@@ -1,1 +1,26 @@
-{"cleanUrls":true,"trailingSlash":true,"redirects":[{"source":"/admin/login/","destination":"/login/","permanent":true}],"headers":[{"source":"/(.*)","headers":[{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"}]}]}
+{
+  "cleanUrls": true,
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/admin/login/", "destination": "/login/", "permanent": true },
+    { "source": "/shop/", "destination": "/", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/", "destination": "/api/store?view=shop" },
+    { "source": "/en/", "destination": "/api/store?view=english" },
+    { "source": "/product/", "destination": "/api/store?view=legacy" },
+    { "source": "/product/:item([0-9]+)/", "destination": "/api/store?view=product&item=:item" },
+    { "source": "/en/product/:item([0-9]+)/", "destination": "/api/store?view=englishProduct&item=:item" },
+    { "source": "/contact/", "destination": "/api/store?view=contact" },
+    { "source": "/sitemap.xml", "destination": "/api/store?view=sitemap" }
+  ],
+  "headers": [
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+    ] },
+    { "source": "/(admin|login)/(.*)", "headers": [
+      { "key": "X-Robots-Tag", "value": "noindex" }
+    ] }
+  ]
+}

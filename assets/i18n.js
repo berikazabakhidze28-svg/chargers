@@ -21,12 +21,22 @@
   };
   const textOriginal=new WeakMap(),attributeOriginal=new WeakMap(),supported=['ka','en','ru'],originalTitle=document.title;
   let language=supported.includes(localStorage.getItem('chargerx-language'))?localStorage.getItem('chargerx-language'):'ka';
+  const {kaUrl, enUrl} = document.documentElement.dataset;
+  // Always respect the requested language URL. Russian remains a client-side option.
+  if (enUrl) language = document.documentElement.lang === 'en' ? 'en' : language === 'ru' ? 'ru' : 'ka';
+  function chooseLanguage(next) {
+    const target = next === 'en' ? enUrl : kaUrl;
+    if (target && target !== location.pathname) {
+      localStorage.setItem('chargerx-language', next);
+      location.assign(target);
+    } else setLanguage(next);
+  }
   const translate=value=>language==='ka'?value:(translations[language][value]||value);
   function translateText(node){if(!node.nodeValue?.trim()||node.parentElement?.closest('script,style'))return;const localized=node.parentElement?.dataset?.[language];if(localized){node.nodeValue=localized;return;}if(!textOriginal.has(node))textOriginal.set(node,node.nodeValue);const original=textOriginal.get(node),trimmed=original.trim(),translated=translate(trimmed);node.nodeValue=original.replace(trimmed,translated)}
   function translateAttributes(element){['placeholder','aria-label','title'].forEach(name=>{if(!element.hasAttribute?.(name))return;let originals=attributeOriginal.get(element);if(!originals){originals={};attributeOriginal.set(element,originals)}if(!(name in originals))originals[name]=element.getAttribute(name);element.setAttribute(name,translate(originals[name]))})}
   function translateTree(root=document.body){if(!root)return;if(root.nodeType===3){translateText(root);return}translateAttributes(root);const walker=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode())node.nodeType===3?translateText(node):translateAttributes(node)}
   function setLanguage(next){if(!supported.includes(next))return;language=next;localStorage.setItem('chargerx-language',next);document.documentElement.lang=next;document.title=translate(originalTitle);document.querySelectorAll('[data-lang]').forEach(button=>button.classList.toggle('active',button.dataset.lang===next));translateTree();window.dispatchEvent(new CustomEvent('chargerx:language',{detail:{language:next}}))}
-  function addSwitcher(){if(location.pathname.startsWith('/map')||document.querySelector('.language-switcher'))return;const root=document.createElement('div');root.className='language-switcher';root.setAttribute('aria-label','Language');root.innerHTML='<button data-lang="ka">KA</button><button data-lang="en">EN</button><button data-lang="ru">RU</button>';root.addEventListener('click',event=>{const button=event.target.closest('[data-lang]');if(button)setLanguage(button.dataset.lang)});(document.querySelector('.site-header')||document.body).append(root)}
+  function addSwitcher(){if(location.pathname.startsWith('/map')||document.querySelector('.language-switcher'))return;const root=document.createElement('div');root.className='language-switcher';root.setAttribute('aria-label','Language');root.innerHTML='<button data-lang="ka">KA</button><button data-lang="en">EN</button><button data-lang="ru">RU</button>';root.addEventListener('click',event=>{const button=event.target.closest('[data-lang]');if(button)chooseLanguage(button.dataset.lang)});(document.querySelector('.site-header')||document.body).append(root)}
   const style=document.createElement('style');style.textContent='.language-switcher{position:fixed;z-index:1000;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:3px;padding:4px;border:1px solid #ffffff24;border-radius:10px;background:#101417e8;box-shadow:0 8px 24px #0005;backdrop-filter:blur(12px)}.language-switcher button{border:0;border-radius:7px;background:transparent;color:#aeb5ba;padding:7px 9px;font:700 10px system-ui;cursor:pointer}.language-switcher button.active{background:#fff;color:#111}.site-header .language-switcher{position:static;left:auto;bottom:auto;transform:none;flex:0 0 auto;box-shadow:none;background:#14181be8}.site-header:has(.language-switcher){gap:16px}@media(max-width:850px){.site-header .language-switcher{order:2;margin-left:auto}.site-header .menu-button{order:3;margin-left:0}.site-header .language-switcher button{padding:6px}body>.language-switcher{bottom:8px}}';document.head.append(style);
   const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(translateTree)));
   function init(){addSwitcher();translateTree();setLanguage(language);observer.observe(document.body,{childList:true,subtree:true})}

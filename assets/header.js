@@ -11,8 +11,9 @@
         ? 'map'
         : 'shop';
 
+  const shopUrl = document.documentElement.dataset.enUrl && document.documentElement.lang === 'en' ? '/en/' : '/';
   const links = [
-    { key: 'shop', href: '/', ka: 'მაღაზია', en: 'Shop', ru: 'Магазин' },
+    { key: 'shop', href: shopUrl, ka: 'მაღაზია', en: 'Shop', ru: 'Магазин' },
     { key: 'contact', href: '/contact/', ka: 'კონტაქტი', en: 'Contact', ru: 'Контакты' }
   ];
 
@@ -22,7 +23,7 @@
 
   mount.outerHTML = `
     <header class="site-header">
-      <a class="brand" href="/" aria-label="ChargerX მთავარი გვერდი">
+      <a class="brand" href="${shopUrl}" aria-label="ChargerX მთავარი გვერდი">
         <img class="brand-logo" src="/log.jpeg" alt="ChargerX">
       </a>
       <nav class="main-nav" aria-label="მთავარი ნავიგაცია">

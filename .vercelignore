@@ -7,3 +7,5 @@ map/tools/
 .env
 .env.*
 .map-git-backup/
+
+tests/
