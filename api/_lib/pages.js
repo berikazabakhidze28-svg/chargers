@@ -42,6 +42,7 @@ function page({ en = false, path, alternate, title, description, image, graph, b
 <html lang="${lang}"${alternate ? ` data-ka-url="${kaUrl}" data-en-url="${enUrl}"` : ''}>
 <head>
   <meta charset="utf-8">
+  ${path === '/' ? '<meta name="google-site-verification" content="h6trU1IDDK8r49plb4HfCH8wMUstnFaVD7uKuSNCiAQ" />' : ''}
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0b0d0f">
   <title>${esc(title)}</title>
