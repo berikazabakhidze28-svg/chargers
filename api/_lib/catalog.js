@@ -76,17 +76,18 @@ function product(row) {
   }
   const badge = (row.badge || '').trim();
   const soldOut = /მარაგში არ არის|არ არის მარაგში|out of stock|sold out/i.test(badge);
-  const image = /^(https:\/\/|\/(?!\/))/.test(row.image_url) ? row.image_url : '';
+  const sources = catalogImage.sources(row);
+  const images = sources.map(url => catalogImage(row.id, url));
   return {
     id: row.id, name: title, category, description, price, badge, soldOut,
-    image: catalogImage(row.id, image), cardImage: catalogImage(row.id, image, true),
+    images, image: images[0], cardImage: catalogImage(row.id, sources[0], true),
     old: Number(row.old_price) > price ? Number(row.old_price) : null,
     models: row.models || [], translation
   };
 }
 
 async function products() {
-  const fields = 'id,name,category,price,old_price,badge,image_url,description,models,is_active';
+  const fields = 'id,name,category,price,old_price,badge,image_url,extra_image_urls,description,models,is_active';
   const rows = await read(`products?select=${fields}&is_active=eq.true&order=sort_order.asc,id.asc`);
   return rows.filter(row => row.is_active).map(product);
 }

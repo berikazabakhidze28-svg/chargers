@@ -40,4 +40,20 @@ const catalogImage = (() => {
   };
 })();
 
+// Keep source URLs in the editor so moving an original photo to another
+// position still uses its clean, locally watermarked version on the site.
+catalogImage.sources = row => {
+  const extras = Array.isArray(row.extra_image_urls) ? row.extra_image_urls : [];
+  const valid = value => {
+    if (typeof value !== 'string' || !/^(https:\/\/|\/(?!\/))/.test(value) ||
+        /[\s\\"'<>]/.test(value)) return false;
+    try {
+      return new URL(value, 'https://chargerx.ge').protocol === 'https:';
+    } catch {
+      return false;
+    }
+  };
+  return [...new Set([row.image_url, ...extras].filter(valid))];
+};
+
 if (typeof module !== 'undefined') module.exports = catalogImage;

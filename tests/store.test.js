@@ -136,3 +136,39 @@ test('only the approved source photo uses the local logo version', async () => {
   assert.equal(schema(updated)[0].image, products[0].image_url);
   assert.ok((await request('shop')).body.includes('src="' + products[0].image_url + '"'));
 });
+
+test('gallery order, main picture, card and metadata agree in both languages', async () => {
+  const { url } = require('../assets/supabase-config');
+  products[0].image_url = '/new.jpg';
+  products[0].extra_image_urls = [
+    url + '/storage/v1/object/public/products/1787476492884-product-16.jpg',
+    '/third.png', '/new.jpg', 'javascript:bad', '//bad.test/', null, 'https://[bad'
+  ];
+  for (const view of ['product', 'englishProduct']) {
+    const { body } = await request(view, { item: '33' });
+    assert.deepEqual(schema(body)[0].image, [
+      'https://chargerx.ge/new.jpg', 'https://chargerx.ge/images/catalog-v2/33.webp', 'https://chargerx.ge/third.png'
+    ]);
+    assert.match(body, /property="og:image" content="https:\/\/chargerx.ge\/new.jpg"/);
+    assert.match(body, /data-gallery/);
+    assert.match(body, /1 \/ 3/);
+    assert.match(body, /href="\/images\/catalog-v2\/33.webp"/);
+    assert.doesNotMatch(body, /javascript:bad|bad.test|\[bad/);
+  }
+  const { body } = await request('shop');
+  assert.match(body, /src="\/new.jpg"/);
+  assert.doesNotMatch(body, /third.png|data-gallery/);
+});
+
+test('empty and single-photo listings need no gallery controls', async () => {
+  for (const list of [undefined, [], ['/photo.jpg'], null, 'invalid']) {
+    products[0].extra_image_urls = list;
+    const { body } = await request('product', {item:'33'});
+    assert.doesNotMatch(body, /data-gallery/);
+    assert.equal(schema(body)[0].image, 'https://chargerx.ge/photo.jpg');
+  }
+  products[0].image_url = null;
+  const { body } = await request('product', {item:'33'});
+  assert.equal(schema(body)[0].image, undefined);
+  assert.match(body, /src="\/logo-mark.png"/);
+});

@@ -17,6 +17,9 @@ create table if not exists public.products (
 );
 
 alter table public.products add column if not exists old_price numeric(10,2) check (old_price is null or old_price >= 0);
+-- The catalog cover remains in image_url. Keep additional photos in display order.
+alter table public.products
+  add column if not exists extra_image_urls text[] not null default '{}';
 alter table public.products enable row level security;
 drop policy if exists "Public can read active products" on public.products;
 create policy "Public can read active products" on public.products for select using (is_active = true or auth.role() = 'authenticated');

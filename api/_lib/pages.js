@@ -61,12 +61,12 @@ function page({ en = false, path, alternate, title, description, image, graph, b
   <link rel="icon" type="image/jpeg" href="/fav.jpg">
   <link rel="stylesheet" href="/assets/fonts.css?v=1">
   <link rel="stylesheet" href="/assets/site.css?v=2">
-  <link rel="stylesheet" href="/assets/store.css?v=2">
+  <link rel="stylesheet" href="/assets/store.css?v=3">
   <link rel="stylesheet" href="/assets/legacy-theme.css?v=18">
   <script defer src="/assets/supabase-config.js"></script>
   <script defer src="/assets/header.js?v=2"></script>
   <script defer src="/assets/site.js?v=8"></script>
-  <script defer src="/assets/${contactPage ? 'contact.js?v=4' : 'storefront.js?v=5'}"></script>
+  <script defer src="/assets/${contactPage ? 'contact.js?v=4' : 'storefront.js?v=6'}"></script>
 </head>
 <body class="store-page">
   <div data-site-header></div>
@@ -183,6 +183,31 @@ function shop(items, en, contact) {
   return page({ en, path, alternate: pathFor(null, !en), title, description, graph, body });
 }
 
+function gallery(item, name, en) {
+  const photos = item.images;
+  if (photos.length < 2) {
+    return `<div class="detail-image"><img src="${esc(item.image || '/logo-mark.png')}" alt="${esc(name)}"></div>`;
+  }
+  const t = (...texts) => words(...texts, en);
+  const alt = i => esc(`${name} · ${i + 1} / ${photos.length}`);
+  const arrow = (step, label) => `<button hidden type="button" class="gallery-step" data-step="${step}">
+    ${label}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`;
+  return `<div class="photo-gallery" data-gallery>
+    <div class="detail-image">
+      <div class="gallery-slides" tabindex="0" role="group" aria-label="${esc(name)}">
+        ${photos.map((src, i) => `<img src="${esc(src)}" alt="${alt(i)}"${i ? ' loading="lazy"' : ''}>`).join('')}
+      </div>
+      ${arrow(-1, t('წინა ფოტო', 'Previous photo', 'Предыдущее фото'))}
+      ${arrow(1, t('შემდეგი ფოტო', 'Next photo', 'Следующее фото'))}
+      <span class="gallery-count" aria-live="polite" aria-atomic="true">1 / ${photos.length}</span>
+    </div>
+    <div class="gallery-thumbs">
+      ${photos.map((src, i) => `<a href="${esc(src)}"${i ? '' : ' aria-current="true"'}>
+        <img src="${esc(src)}" loading="lazy" alt="${alt(i)}"></a>`).join('')}
+    </div>
+  </div>`;
+}
+
 function detail(item, en, contact) {
   const t = (...texts) => words(...texts, en);
   const [name, description] = en ? item.translation : [item.name, item.description];
@@ -195,7 +220,7 @@ function detail(item, en, contact) {
   const summary = intro.length > 165 ? intro.slice(0, 162).replace(/\s+\S*$/, '') + '…' : intro;
   const graph = [
     { '@type': 'Product', '@id': url + '#product', url, name, description: description || name,
-      category, image: item.image ? absolute(item.image) : undefined,
+      category, image: item.images.length > 1 ? item.images.map(absolute) : item.image ? absolute(item.image) : undefined,
       offers: {
         '@type': 'Offer', url, price: item.price, priceCurrency: 'GEL',
         availability: item.soldOut ? 'https://schema.org/OutOfStock' : undefined,
@@ -211,7 +236,7 @@ function detail(item, en, contact) {
   const models = item.models.join(' · ');
   const body = `
     <section class="product-detail" data-product-detail>
-      <div class="detail-image"><img src="${esc(item.image || '/logo-mark.png')}" alt="${esc(name)}"></div>
+      ${gallery(item, name, en)}
       <div class="detail-copy">
         <a class="back-link" href="${pathFor(null, en)}">${t('← მაღაზიაში დაბრუნება', '← Back to shop', '← Назад в магазин')}</a>
         <small>${t(...categoryLabels[item.category])}</small>
