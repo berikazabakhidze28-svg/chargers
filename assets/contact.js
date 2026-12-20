@@ -8,7 +8,7 @@
     panel.dataset.ready='true';
     const address=settings.address||'ანგია ბოჭორიშვილის ქუჩა 39, თბილისი 0100';
     const phone=settings.phone||'+995 551 54 64 46';
-    const email=settings.email||'info@chargerx.ge';
+    const email=settings.email||'chargerx26@gmail.com';
     const mapUrl=safeMapUrl(settings.map_embed_url||'');
     const addressLink=panel.querySelector('[data-contact-address-link]');
     addressLink.href=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;

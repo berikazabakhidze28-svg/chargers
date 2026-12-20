@@ -22,4 +22,4 @@ drop policy if exists "Authenticated admin can insert site settings" on public.s
 create policy "Authenticated admin can insert site settings" on public.site_settings for insert to authenticated with check (true);
 drop policy if exists "Authenticated admin can update site settings" on public.site_settings;
 create policy "Authenticated admin can update site settings" on public.site_settings for update to authenticated using (true) with check (true);
-insert into public.site_settings (id,whatsapp,viber,tiktok,facebook,phone,email) values (1,'995551546446','995551546446','https://www.tiktok.com/@www.chargerx.ge','https://www.facebook.com/profile.php?id=61565142430707','+995 551 54 64 46','info@chargerx.ge') on conflict (id) do nothing;
+insert into public.site_settings (id,whatsapp,viber,tiktok,facebook,phone,email) values (1,'995551546446','995551546446','https://www.tiktok.com/@www.chargerx.ge','https://www.facebook.com/profile.php?id=61565142430707','+995 551 54 64 46','chargerx26@gmail.com') on conflict (id) do nothing;

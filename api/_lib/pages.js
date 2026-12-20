@@ -65,8 +65,8 @@ function page({ en = false, path, alternate, title, description, image, graph, b
   <link rel="stylesheet" href="/assets/legacy-theme.css?v=18">
   <script defer src="/assets/supabase-config.js"></script>
   <script defer src="/assets/header.js?v=2"></script>
-  <script defer src="/assets/site.js?v=8"></script>
-  <script defer src="/assets/${contactPage ? 'contact.js?v=4' : 'storefront.js?v=6'}"></script>
+  <script defer src="/assets/site.js?v=9"></script>
+  <script defer src="/assets/${contactPage ? 'contact.js?v=5' : 'storefront.js?v=6'}"></script>
 </head>
 <body class="store-page">
   <div data-site-header></div>
